@@ -87,7 +87,7 @@ M02 adds provider semantics. M03 maps actual installations. M04 coordinates life
 
 ## Verification evidence
 
-macOS 27.3 arm64, Rust 1.101.0. All 37 workspace tests passed. The CLI demo produced six verified revisions and two conflict heads. A real child process exited between renames in a disposable fixture. Recovery and idempotent retry passed. See [test evidence](../TEST_MATRIX.md) and [reproduction commands](../DEVELOPMENT.md#verify).
+macOS 27.3 arm64, Rust 1.101.0. All 37 workspace tests passed. The [first hosted run](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) passed 37 tests on Ubuntu and 35 on Windows. The CLI demo produced six verified revisions and two conflict heads. A real child process exited between renames in a disposable fixture. Recovery and idempotent retry passed. See [test evidence](../TEST_MATRIX.md) and [reproduction commands](../DEVELOPMENT.md#verify).
 
 ## Implementation progress
 

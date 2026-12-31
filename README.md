@@ -35,7 +35,7 @@ The [recovery tests](crates/emuweave-core/src/sync/tests.rs) interrupt a child p
 3. Support normal Steam launches through an independent Rust backend shared by CLI, desktop and an optional Decky Gaming Mode client.
 4. Validate on real hardware before personal use. Later, plan selective transfers of user-supplied games and compatible dependencies.
 
-Windows 11, SteamOS on Steam Deck and desktop Linux are primary targets. Local verification covers the foundation and synthetic engine on Apple Silicon macOS. No supported emulator or production platform yet. Other handhelds and macOS are potential future product targets.
+Windows 11, SteamOS on Steam Deck and desktop Linux are primary targets. The synthetic engine passed [Windows and Ubuntu CI](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) and local tests on Apple Silicon macOS. No supported emulator or production platform yet. Other handhelds and macOS are potential future product targets.
 
 ## Feedback
 

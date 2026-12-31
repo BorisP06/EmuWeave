@@ -15,7 +15,7 @@
 
 ## Limits and open decisions
 
-Hosted CI, native Windows, Linux, Steam Deck, power loss, real providers and real saves are unverified. Keep fixtures isolated. No hardware support claims or safe-use recommendation. Conflict resolution UI, profiles, background service and platform launch control are future work.
+[GitHub Actions](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) passed on Windows and Ubuntu for the first public source snapshot. Windows 11 and Linux desktop workflows, Steam Deck, power loss, real providers and real saves remain unverified. Keep fixtures isolated. No hardware support claims or safe-use recommendation. Conflict resolution UI, profiles, background service and platform launch control are future work.
 
 SQLite transactions and a single local lock cannot be assumed for remote providers. Resolve manifest versioning, bounded remote input, object verification, concurrent publication and provider retry semantics before real integration. The lab reads all history and retains tiny groups in memory. No active writer detection beyond a simulated marker. A future installation needs protected path operations and actual filesystem evidence. The [README](../README.md#use-and-forks) covers personal use and forks. No general open-source license or resale permission has been granted. Public [issues](https://github.com/BorisP06/EmuWeave/issues) accept feedback. Pull requests are restricted to collaborators. Use [private reports](../SECURITY.md) for vulnerabilities. Publishing source does not authorize future pushes or packaged releases.
 
