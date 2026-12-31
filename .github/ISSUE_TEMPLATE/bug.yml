@@ -1,0 +1,45 @@
+name: Bug report
+description: Tell us what went wrong and how to reproduce it with synthetic data.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Use synthetic files only. Leave out personal saves, ROMs, BIOS files, credentials, private paths, screenshots with account details and unedited logs.
+        For a security or privacy vulnerability, [report it privately](https://github.com/BorisP06/EmuWeave/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: EmuWeave version or commit
+      description: Run `emuweave --version` if available. Enter "unknown" if the build failed.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options:
+        - Windows
+        - Steam Deck (SteamOS)
+        - Desktop Linux
+        - macOS
+        - Another platform or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which commands or actions triggered the problem? Include only sanitized examples.
+      placeholder: |
+        1. Run the synthetic demo.
+        2. Check the reported revision count.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual result
+      description: Describe what you expected, what happened instead and any redacted error message.
+    validations:
+      required: true

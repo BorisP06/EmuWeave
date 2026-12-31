@@ -1,0 +1,18 @@
+[package]
+name = "emuweave-core"
+description = "Reusable EmuWeave application logic"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+directories.workspace = true
+tempfile.workspace = true
+blake3.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

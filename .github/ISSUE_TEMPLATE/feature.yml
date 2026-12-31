@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement or describe a missing workflow.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public.** Check existing issues first. Use made-up examples and leave out personal files, private paths and account details.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Tell us what gets in the way. A device, emulator or launch workflow can help explain the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Describe the change you would like and any save safety concerns.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What do you do today?
+      description: Optional. Describe any workaround or alternative you have tried.
