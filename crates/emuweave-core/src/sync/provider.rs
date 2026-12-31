@@ -1,12 +1,52 @@
 //! A mock provider with its own database. No local cursor or backup is stored here.
+use super::inventory::ensure_dir;
 use super::{
     Result,
     inventory::Files,
     revision::{History, Id, Revision, Snapshot},
     storage,
 };
+use crate::lab::Lab;
 use rusqlite::{Connection, params};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+pub(super) trait Provider: Sync {
+    fn get(&self, id: &Id) -> Result<Snapshot>;
+    fn history(&self) -> Result<History>;
+    fn publish(&self, snapshot: &Snapshot) -> Result<Id>;
+}
+
+pub(super) struct Mock {
+    root: PathBuf,
+    directory: PathBuf,
+}
+
+impl Mock {
+    pub fn new(lab: &Lab) -> Self {
+        Self {
+            root: lab.root.path().into(),
+            directory: lab.remote.clone(),
+        }
+    }
+    pub fn connect(&self) -> Result<Remote> {
+        ensure_dir(&self.root, &self.directory)?;
+        Ok(Remote(storage::open(
+            &self.directory.join("objects.sqlite"),
+        )?))
+    }
+}
+
+impl Provider for Mock {
+    fn get(&self, id: &Id) -> Result<Snapshot> {
+        self.connect()?.get(id)
+    }
+    fn history(&self) -> Result<History> {
+        self.connect()?.history()
+    }
+    fn publish(&self, snapshot: &Snapshot) -> Result<Id> {
+        self.connect()?.publish(snapshot)
+    }
+}
 
 pub(super) struct Remote(pub Connection);
 

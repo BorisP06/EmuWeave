@@ -6,15 +6,16 @@ use std::{
 use super::{
     Blocked, Result,
     apply::{self, Boundary},
-    inventory::{Files, ensure_dir, ensure_entry, inventory},
+    inventory::{Files, ensure_entry, inventory},
     planner::{self, Action, Plan},
-    provider::Remote,
+    provider::{Mock, Provider, Remote},
     revision::{Device, Id, Snapshot},
     storage::{self, Intent, Local, State},
 };
 use crate::lab::Lab;
 
-pub(super) struct Engine {
+pub(super) struct Engine<P = Mock> {
+    pub provider: P,
     pub lab: Lab,
     #[cfg(test)]
     pub fault: Option<Boundary>,
@@ -22,13 +23,26 @@ pub(super) struct Engine {
 
 impl Engine {
     pub fn new() -> Result<Self> {
+        let lab = Lab::new()?;
+        Remote::initialize(&lab.remote.join("objects.sqlite"))?;
+        let provider = Mock::new(&lab);
+        Self::with_provider(lab, provider)
+    }
+    #[cfg(test)]
+    pub fn remote(&self) -> Result<Remote> {
+        self.provider.connect()
+    }
+}
+
+impl<P: Provider> Engine<P> {
+    pub fn with_provider(lab: Lab, provider: P) -> Result<Self> {
         let engine = Self {
-            lab: Lab::new()?,
+            lab,
+            provider,
             #[cfg(test)]
             fault: None,
         };
         File::create_new(engine.root().join("operation.lock"))?;
-        Remote::initialize(&engine.remote_path())?;
         for device in [Device::A, Device::B, Device::C] {
             Local::initialize(&engine.local_path(device), device)?;
         }
@@ -51,17 +65,8 @@ impl Engine {
         self.root().join(format!("device-{device:?}.sqlite"))
     }
 
-    fn remote_path(&self) -> PathBuf {
-        self.lab.remote.join("objects.sqlite")
-    }
-
     pub fn local(&self, device: Device) -> Result<Local> {
         Ok(Local(storage::open(&self.local_path(device))?))
-    }
-
-    pub fn remote(&self) -> Result<Remote> {
-        ensure_dir(self.root(), &self.lab.remote)?;
-        Ok(Remote(storage::open(&self.remote_path())?))
     }
 
     pub fn locked<T>(&self, operation: impl FnOnce() -> Result<T>) -> Result<T> {
@@ -105,7 +110,7 @@ impl Engine {
             return Err(Blocked("recover pending replacement first"));
         }
         let live = inventory(&self.read(device)?)?;
-        planner::plan(device, state.base, live, &self.remote()?.history()?)
+        planner::plan(device, state.base, live, &self.provider.history()?)
     }
 
     pub fn preview(&self, device: Device) -> Result<Plan> {
@@ -120,7 +125,7 @@ impl Engine {
             }
             let mut local = self.local(device)?;
             let mut state = local.state(device)?;
-            let mut remote = self.remote()?;
+            let remote = &self.provider;
             let files = self.read(device)?;
             if inventory(&files)? != plan.live {
                 return Err(Blocked("save changed after planning"));
@@ -175,7 +180,7 @@ impl Engine {
         restore: bool,
     ) -> Result<()> {
         let base = state.base.as_ref().ok_or(Blocked("no verified baseline"))?;
-        let original = self.remote()?.get(base)?;
+        let original = self.provider.get(base)?;
         if self.read(state.device)? != original.files {
             return Err(Blocked("stale backup inputs"));
         }
@@ -220,7 +225,7 @@ impl Engine {
             |point| self.checkpoint(point),
         )?;
         if intent.restore {
-            self.remote()?.publish(&intent.snapshot)?;
+            self.provider.publish(&intent.snapshot)?;
             self.checkpoint(Boundary::Published)?;
         }
         state.base = Some(intent.target);

@@ -382,8 +382,10 @@ fn recover_after_child_process_exits_during_install() -> Result<()> {
         let item = item?;
         fs::rename(item.path(), root.path().join(item.file_name()))?;
     }
+    let lab = Lab::layout(root);
     let e = Engine {
-        lab: Lab::layout(root),
+        provider: super::provider::Mock::new(&lab),
+        lab,
         fault: None,
     };
     let mixed = e.read(B)?;

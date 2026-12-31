@@ -1,13 +1,19 @@
 use super::{
-    Blocked, Result, engine::Engine, inventory::MEMBERS, planner::Action, revision::Device,
+    Blocked, Result, engine::Engine, inventory::MEMBERS, planner::Action, provider::Provider,
+    revision::Device,
 };
 use Device::{A, B};
 use std::fs;
 
 /// Run the entire scenario inside a fresh disposable lab. Accept no paths or user content.
 pub fn demo() -> Result<Vec<String>> {
-    let engine = Engine::new()?;
-    let mut report = vec!["Synthetic lab | two devices, one mock remote, no personal saves".into()];
+    run(Engine::new()?, "mock")
+}
+
+pub(super) fn run<P: Provider>(engine: Engine<P>, backend: &str) -> Result<Vec<String>> {
+    let mut report = vec![format!(
+        "Synthetic lab | two devices, one {backend} remote, no personal saves"
+    )];
     sync(&engine, A, &mut report)?;
     sync(&engine, B, &mut report)?;
     let original = engine
@@ -39,7 +45,7 @@ pub fn demo() -> Result<Vec<String>> {
     engine.restore(B, &original)?;
     report.push("Device B | restored checkpoint 1 as a new revision".into());
     sync(&engine, A, &mut report)?;
-    if engine.read(A)? != engine.remote()?.get(&original)?.files {
+    if engine.read(A)? != engine.provider.get(&original)?.files {
         return Err(Blocked("restore mismatch"));
     }
     report.push("Offline edits | A and B advanced independently".into());
@@ -47,7 +53,7 @@ pub fn demo() -> Result<Vec<String>> {
     edit(&engine.lab.device_b, 5)?;
     sync(&engine, A, &mut report)?;
     sync(&engine, B, &mut report)?;
-    let history = engine.remote()?.history()?;
+    let history = engine.provider.history()?;
     let heads = history.heads()?;
     if heads.len() != 2 || !matches!(engine.preview(A)?.action, Action::Conflict { .. }) {
         return Err(Blocked("expected two preserved branches"));
@@ -60,7 +66,7 @@ pub fn demo() -> Result<Vec<String>> {
     Ok(report)
 }
 
-fn sync(engine: &Engine, device: Device, report: &mut Vec<String>) -> Result<()> {
+fn sync<P: Provider>(engine: &Engine<P>, device: Device, report: &mut Vec<String>) -> Result<()> {
     if engine.recover(device)? {
         return Err(Blocked("unexpected pending operation in fresh demo"));
     }
