@@ -14,6 +14,8 @@ macOS 27.3 arm64, stable Rust 1.101.0 and checksum-verified rclone 1.76.1. **52 
 | Build | Format, all-target checks, Clippy denying warnings, locked workspace tests and build, CLI help, version, doctor, preview and demo | Passed |
 | M02.07 and T03 | Google Drive test account unavailable | Awaiting Verification. No account connection, credentials or remote uploads |
 
+A fresh source archive of `1535e5a` passed all 54 tests together on the Mac with cached dependencies and the local rclone binary on PATH. The command was `cargo test --locked --offline --workspace -- --include-ignored`. [Windows and Ubuntu CI](https://github.com/BorisP06/EmuWeave/actions/runs/52906166641) passed the standard checks on that commit. Both hosted jobs skip the two opt-in rclone cases.
+
 Service errors and inconsistent listings are simulations. Only the local backend ran through real rclone. Live OAuth, Drive permissions, provider consistency and remote failure recovery remain unverified.
 
 ## M01 — synthetic engine
@@ -54,7 +56,7 @@ M00 local execution on macOS 27.3 arm64, stable Rust 1.101.0. All nine tests wri
 | Environment | Status | Outstanding |
 | --- | --- | --- |
 | Local Mac | Foundation, synthetic engine and local rclone executed | No emulator or device testing |
-| Windows and Ubuntu hosted CI | [Run 52902296515](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) passed at `a1dc981` | Format, all-target checks, Clippy, tests and builds passed. Ubuntu ran 37 tests and Windows ran 35. Two Unix symlink tests are conditional |
+| Windows and Ubuntu hosted CI | [M01](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) and [M02](https://github.com/BorisP06/EmuWeave/actions/runs/52906166641) passed | Format, all-target checks, Clippy, standard tests and builds passed. Two Unix symlink tests are conditional |
 | Windows 11 hardware | Pending | Known folders, junctions, case collisions, long paths, locks, installs |
 | Desktop Linux | Pending | XDG, sandbox visibility, permissions, case and link behavior |
 | Steam Deck / SteamOS | Pending | SD loss, suspend, battery, EmuDeck, Steam launch paths and Gaming Mode |
