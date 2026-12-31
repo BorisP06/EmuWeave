@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Awaiting Verification
 
 ## Objective
 
@@ -30,17 +30,17 @@ Adapt the mock provider contract to a controlled rclone process. Upload verified
 
 ## Engineering tasks
 
-- [ ] M02.01 Document rclone version, supported remotes, configuration and connectivity probes.
-- [ ] M02.02 Define provider outcomes and map exit codes to redacted errors.
-- [ ] M02.03 Specify immutable namespaces for devices, objects, revisions and metadata.
-- [ ] M02.04 Implement staged uploads, readback, manifest enumeration and verified downloads.
-- [ ] M02.05 Persist safe retries with backoff and cancellation for offline and throttled sessions.
-- [ ] M02.06 Handle concurrent publication without a single overwritable head.
+- [x] M02.01 Document rclone version, supported remotes, configuration and connectivity probes.
+- [x] M02.02 Define provider outcomes and map exit codes to redacted errors.
+- [x] M02.03 Specify immutable namespaces for devices, objects, revisions and metadata.
+- [x] M02.04 Implement staged uploads, readback, manifest enumeration and verified downloads.
+- [x] M02.05 Persist safe retries with backoff and cancellation for offline and throttled sessions.
+- [x] M02.06 Handle concurrent publication without a single overwritable head.
 - [ ] M02.07 Run an authorized synthetic Google Drive round trip in a dedicated namespace.
 
 ## Relevant files and components
 
-Proposed provider adapter, process runner, mock contract tests and provider-specific ADR. See [architecture](../ARCHITECTURE.md).
+[Provider contract](../../crates/emuweave-core/src/sync/provider.rs), [rclone adapter](../../crates/emuweave-core/src/sync/cloud/mod.rs), [store](../../crates/emuweave-core/src/sync/cloud/store.rs), [failure tests](../../crates/emuweave-core/src/sync/cloud/tests.rs) and [transport contract](../TRANSPORT.md). See [architecture](../ARCHITECTURE.md).
 
 ## Data model
 
@@ -52,8 +52,8 @@ No live sync or bisync. Keep auth with rclone. Validate all names and manifests.
 
 ## Testing requirements
 
-- [ ] M02.T01 Simulate missing binary, invalid remote, expired auth, quota, disconnection and throttling.
-- [ ] M02.T02 Inject partial bytes, missing objects, stale listings and concurrent uploads.
+- [x] M02.T01 Simulate missing binary, invalid remote, expired auth, quota, disconnection and throttling.
+- [x] M02.T02 Inject partial bytes, missing objects, stale listings and concurrent uploads.
 - [ ] M02.T03 Verify both directions against an explicitly authorized provider with synthetic files.
 
 ## Acceptance criteria
@@ -62,11 +62,11 @@ Authorized verified round trip survives provider failures. Offline retries are s
 
 ## Decisions made
 
-[ADR-001](../decisions/ADR-001.md) applies. The design above is proposed. No milestone-specific ADR has been accepted.
+[ADR-004](../decisions/ADR-004.md) keeps planning and recovery in core, publishes a verified manifest last and derives heads from checked history.
 
 ## Known issues
 
-Provider consistency guarantees, readback cost and a permitted test remote remain open.
+No dedicated test account or config is available. Duplicate names and consistently hidden branches remain provider risks. The lab re-reads bounded history. A fresh invocation respects a pending Drive cooldown but starts a new namespace.
 
 ## Deferred work
 
@@ -74,12 +74,12 @@ M03 introduces profiles. M07 evaluates other providers and direct transport.
 
 ## Verification evidence
 
-No implementation checks run for M02. Record commands, environment, results and pending hardware in the [test matrix](../TEST_MATRIX.md) as work lands.
+Local rclone v1.76.1 completed both directions, restore and independent edits. Two clients reconciled independent children. See [test evidence](../TEST_MATRIX.md) for local and simulated checks. No Drive connection.
 
 ## Implementation progress
 
-Planning notes only. No M02 implementation or validation yet.
+M02.01–06 and M02.T01–02 verified in the synthetic lab. M02.07 and M02.T03 remain open. Acceptance requires live evidence.
 
 ## Next action
 
-M02.01 — Check official rclone and Drive docs and capture a sanitized discovery and connectivity contract for fake process tests.
+M02.07 — Only after explicit authorization and an isolated test account are available, follow the [Drive procedure](../TRANSPORT.md#dedicated-drive-test-only). Verify M02.T03, update evidence and reassess acceptance before M03.

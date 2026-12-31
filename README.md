@@ -4,7 +4,7 @@
 
 A native save made on Steam Deck should be there when you next launch the same game on Windows. Emulator installations can use different directories, file formats and shared memory cards. EmuWeave aims to match compatible progress, preserve conflicts and make recovery routine.
 
-**Milestone 1 complete for synthetic data.** The CLI can demonstrate two-way synchronization, verified backups, restore and conflict preservation in a disposable lab. No emulator discovery, cloud account access or general-purpose sync command. Keep personal saves out of this workspace.
+**Milestone 2 is awaiting Google Drive verification.** The CLI demonstrates two-way synchronization, verified backups, restore and conflict preservation using a SQLite mock or a local rclone backend. No emulator discovery or general-purpose sync command. Keep personal saves out of this workspace.
 
 ## Run from source
 
@@ -22,6 +22,8 @@ cargo test --locked --workspace
 
 The executable is `target/debug/emuweave` (`.exe` on Windows). Doctor reports the compiled OS and CPU target and checks EmuWeave configuration and local data directory entries. A missing directory is expected on a new system. Paths are hidden. It creates nothing, lists no emulator files and runs no provider tools.
 
+With a trusted rclone installation, run `cargo run -p emuweave-cli -- transport local` for a synthetic round trip without an account. See [transport setup and limits](docs/TRANSPORT.md).
+
 ## What to look for
 
 The dry run initializes a disposable fixture and previews the first upload without executing it. The full demo moves two files together from A to B and back, checks an unchanged run, restores checkpoint 1 as a new revision, then deliberately edits both copies independently. **Six revisions and two conflict heads** means both branches survived. Each invocation starts fresh. There is no path argument or persistent user store.
@@ -31,7 +33,7 @@ The [recovery tests](crates/emuweave-core/src/sync/tests.rs) interrupt a child p
 ## Where this is going
 
 1. Keep the synthetic suite as a regression check while expanding support.
-2. Add rclone transport to Google Drive and validated emulator profiles, starting with DuckStation and PCSX2.
+2. Verify the rclone adapter with an authorized test Drive. Later add validated emulator profiles, starting with DuckStation and PCSX2.
 3. Support normal Steam launches through an independent Rust backend shared by CLI, desktop and an optional Decky Gaming Mode client.
 4. Validate on real hardware before personal use. Later, plan selective transfers of user-supplied games and compatible dependencies.
 
@@ -49,7 +51,7 @@ You may use EmuWeave for personal projects, fork this repository on GitHub and m
 
 ## Privacy
 
-The prototype runs locally using disposable fixtures. The demo accepts no save paths and needs no credentials. Doctor omits personal directory paths. Please use synthetic data in bug reports and remove private paths, account details and tokens from screenshots or logs. Never attach real saves, emulator configuration, ROMs, firmware or keys.
+Doctor, demo and local transport work offline. The separate Drive test command requires a dedicated test config and explicit upload confirmation. It leaves synthetic files in the test account. The demo accepts no save paths and needs no credentials. Doctor omits personal directory paths. Please use synthetic data in bug reports and remove private paths, account details and tokens from screenshots or logs. Never attach real saves, emulator configuration, ROMs, firmware or keys.
 
 ## Find your way
 

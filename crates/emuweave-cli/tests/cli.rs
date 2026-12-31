@@ -75,3 +75,42 @@ fn dry_run_shows_the_first_group_only() {
     assert!(report.contains("No plan executed"));
     assert!(!report.contains("published"));
 }
+
+#[test]
+fn transport_fails_safely_without_installation_or_confirmation() {
+    let home = tempfile::tempdir().unwrap();
+    let private = home.path().join("private-marker");
+    fs::write(&private, "synthetic").unwrap();
+    for args in [
+        vec!["transport", "local"],
+        vec![
+            "transport",
+            "drive",
+            "--config",
+            private.to_str().unwrap(),
+            "--remote",
+            "lab",
+        ],
+    ] {
+        let output = cli().env("PATH", home.path()).args(args).output().unwrap();
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        let message = String::from_utf8(output.stderr).unwrap();
+        assert!(message.contains("install rclone") || message.contains("upload confirmation"));
+        assert!(!message.contains("private-marker"));
+    }
+}
+
+#[test]
+#[ignore = "requires an installed rclone binary, uses only a local synthetic remote"]
+fn rclone_local_round_trip_ignores_inherited_remote_overrides() {
+    let output = successful_output(
+        cli()
+            .env("RCLONE_CONFIG_LAB_TYPE", "invalid-fixture")
+            .env("RCLONE_CONFIG", "private-marker")
+            .args(["transport", "local"]),
+    );
+    assert!(output.contains("one rclone local remote"));
+    assert!(output.contains("6 revisions, 2 conflict heads"));
+    assert!(!output.contains("private-marker"));
+}

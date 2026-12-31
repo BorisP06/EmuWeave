@@ -4,4 +4,4 @@ pub mod identity;
 pub mod lab;
 mod sync;
 
-pub use sync::{Error, demo, preview_demo};
+pub use sync::{Error, Failure, demo, preview_demo, transport_drive, transport_local};

@@ -34,7 +34,7 @@ The first dependency fetch needs registry access. Use `--locked` in automation t
 
 ## Exercise the synthetic engine
 
-Cargo builds the bundled SQLite source with the native compiler. No system SQLite service is needed. The lab creates independent device databases and a mock database. Run `demo --dry-run` to inspect the initial decision or `demo` for a fresh six-revision walkthrough. The CLI rejects user paths. A terminated demo can leave disposable files. A new invocation starts fresh. Recovery is exercised by the test harness.
+Cargo builds the bundled SQLite source with the native compiler. No system SQLite service is needed. The lab creates independent device databases and a mock database. Run `demo --dry-run` to inspect the initial decision or `demo` for a fresh six-revision walkthrough. The demo rejects user paths. A terminated demo can leave disposable files. A new invocation starts fresh. Recovery is exercised by the test harness.
 
 ```sh
 cargo test -p emuweave-core --test identity
@@ -44,6 +44,18 @@ cargo test -p emuweave-core --lib -- --test-threads=20
 ```
 
 The crash test launches a child process in isolated temporary storage, exits after one rename, then reopens the surviving fixture in the parent. Run the test normally without setting its private child marker. For an unexpected failure inspect [engine preconditions](../crates/emuweave-core/src/sync/engine.rs) and [recovery](decisions/ADR-003.md) before changing checks.
+
+## Exercise rclone without an account
+
+Use a trusted rclone 1.x executable at least 1.76.1 on PATH and the [transport guide](TRANSPORT.md). These two opt-in tests use only isolated local remotes. Standard CI skips them.
+
+```sh
+cargo run -p emuweave-cli -- transport local
+cargo test --locked --workspace -- --ignored
+cargo test --locked -p emuweave-core --lib sync::cloud
+```
+
+The CLI scenario creates a single temporary rclone config. The concurrency test creates two clients and reads both children back. No command above reads default rclone settings. Never point tests at an existing Drive. Live provider evidence requires the [separate authorization procedure](TRANSPORT.md#dedicated-drive-test-only).
 
 ## Work on one task
 

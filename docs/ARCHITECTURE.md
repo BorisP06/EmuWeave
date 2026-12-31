@@ -32,13 +32,27 @@ emuweave demo [--dry-run] → new temporary Lab
   Engine.recover → inspect backup, intent and live group → finish or defer
 ```
 
-- [Lab](../crates/emuweave-core/src/lab.rs) owns independent synthetic A, B and C roots. [Demo](../crates/emuweave-core/src/sync/demo.rs) uses two. Tests also exercise a lagging third peer. All state is disposable. Only demo and preview functions expose the sync flow to the CLI. Neither accepts paths.
+- [Lab](../crates/emuweave-core/src/lab.rs) owns independent synthetic A, B and C roots. [Demo](../crates/emuweave-core/src/sync/demo.rs) uses two. Tests also exercise a lagging third peer. All state is disposable. The demo and preview accept no paths.
 - [Identity](../crates/emuweave-core/src/identity.rs) separates slots and shared cards. The [inventory](../crates/emuweave-core/src/sync/inventory.rs) accepts exactly two fixed-width records for one synthetic card. It validates sorted names, checks types, streams BLAKE3 and compares two reads. Tiny payloads are retained in memory.
 - [Revisions](../crates/emuweave-core/src/sync/revision.rs) form a parent graph. [Planner](../crates/emuweave-core/src/sync/planner.rs) selects by content and ancestry. Publication times never influence the result. See [ADR-002](decisions/ADR-002.md).
 - [Engine](../crates/emuweave-core/src/sync/engine.rs) locks the lab and rechecks the plan. [Provider](../crates/emuweave-core/src/sync/provider.rs) implements the isolated SQLite mock. [Storage](../crates/emuweave-core/src/sync/storage.rs) holds local state and verified backup copies. [Apply](../crates/emuweave-core/src/sync/apply.rs) stages a group and checks bytes at each replacement. [ADR-003](decisions/ADR-003.md) details the durable intent and retries.
-- Errors distinguish a blocked safety condition from filesystem, database and serialization failures. The sync protocol never deletes progress or merges binary files. Existing conflicts remain unresolved. No daemon or network provider runs.
+- Errors distinguish a blocked safety condition from filesystem, database and serialization failures. The sync protocol never deletes progress or merges binary files. Existing conflicts remain unresolved. The ordinary demo runs without a daemon or network provider.
 
 The lab assumes cooperating writers, one local volume and a trusted temporary root. A marker simulates play. Double scanning and path checks cannot prevent hostile races. Temporary files must fit and flush before any rename. The group can be mixed during recovery. Keep real files out until platform-specific locking, mount identity, space checks and durability are verified.
+
+## Implemented in M02
+
+```text
+transport local or confirmed test Drive
+  → isolated rclone version and remote checks → fresh synthetic namespace
+  → same Engine<P> and planner
+    → Provider (history, get, publish)
+      ├─ Mock → SQLite
+      └─ Store → verified manifest and object protocol
+                 → Bucket → retry schedule → rclone process
+```
+
+[ADR-004](decisions/ADR-004.md) records the tradeoffs. The [adapter](../crates/emuweave-core/src/sync/cloud/mod.rs) controls arguments, configuration and staging. The [store](../crates/emuweave-core/src/sync/cloud/store.rs) verifies bounded content before the engine can plan or install it. A [retry schedule](../crates/emuweave-core/src/sync/cloud/retry.rs) delays transient operations and persists only the cooldown. A restarted demo constructs fresh inputs. The [process runner](../crates/emuweave-core/src/sync/cloud/process.rs) drops raw diagnostics, caps output and kills and reaps on cancellation or timeout. See [transport limits and pending Drive validation](TRANSPORT.md).
 
 ## Proposed direction
 

@@ -26,6 +26,8 @@ auth.json
 *.credentials
 *.local.*
 emuweave.toml
+*.conf
+*.conf.*
 rclone.conf*
 credentials*.json
 client_secret*.json

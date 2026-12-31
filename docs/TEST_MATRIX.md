@@ -1,5 +1,21 @@
 # Test matrix
 
+## M02 — rclone transport
+
+macOS 27.3 arm64, stable Rust 1.101.0 and checksum-verified rclone 1.76.1. **52 standard tests passed, two additional local rclone tests passed separately.** No live Drive test. See [setup and commands](DEVELOPMENT.md#exercise-rclone-without-an-account).
+
+| Area | Evidence | Result |
+| --- | --- | --- |
+| M02.01–02 and T01 | [Process tests](../crates/emuweave-core/src/sync/cloud/process.rs), [CLI](../crates/emuweave-cli/tests/cli.rs) and [adapter tests](../crates/emuweave-core/src/sync/cloud/tests.rs) | Missing binary, version gate, remote selection, missing confirmation, auth expiry, quota, throttling, offline, output bounds, redaction, deadline and cancellation including a running child passed |
+| M02.03–04 and T02 | Memory provider with injected faults | Partial upload withheld its manifest. Missing and changed bytes left live content and cursor intact. Invalid names, malformed manifests, duplicate and stale listings rejected. Lost acknowledgement replayed safely |
+| M02.05 | [SQLite retries](../crates/emuweave-core/src/sync/cloud/retry.rs) with a controlled clock | Bounded exponential delays, terminal failures, exclusive lock, cancellation and reopened pending deadline passed |
+| M02.06 and T02 | Two publishers sharing an in-memory provider, then two real rclone clients sharing one temporary local directory | Two independently addressable children and shared parent survived. Local concurrency case passed three additional repetitions |
+| Local integration | Real rclone CLI test with conflicting environment overrides | Both directions, no-op, backup, restore and conflict verified. Six revisions, two heads |
+| Build | Format, all-target checks, Clippy denying warnings, locked workspace tests and build, CLI help, version, doctor, preview and demo | Passed |
+| M02.07 and T03 | Google Drive test account unavailable | Awaiting Verification. No account connection, credentials or remote uploads |
+
+Service errors and inconsistent listings are simulations. Only the local backend ran through real rclone. Live OAuth, Drive permissions, provider consistency and remote failure recovery remain unverified.
+
 ## M01 — synthetic engine
 
 macOS 27.3 arm64, stable Rust 1.101.0. Local workspace suite **37 passed**, zero failed or ignored after fixes. Reproduce with the [development commands](DEVELOPMENT.md#verify).
@@ -37,12 +53,12 @@ M00 local execution on macOS 27.3 arm64, stable Rust 1.101.0. All nine tests wri
 
 | Environment | Status | Outstanding |
 | --- | --- | --- |
-| Local Mac | Foundation and synthetic engine executed | No emulator or device testing |
+| Local Mac | Foundation, synthetic engine and local rclone executed | No emulator or device testing |
 | Windows and Ubuntu hosted CI | [Run 52902296515](https://github.com/BorisP06/EmuWeave/actions/runs/52902296515) passed at `a1dc981` | Format, all-target checks, Clippy, tests and builds passed. Ubuntu ran 37 tests and Windows ran 35. Two Unix symlink tests are conditional |
 | Windows 11 hardware | Pending | Known folders, junctions, case collisions, long paths, locks, installs |
 | Desktop Linux | Pending | XDG, sandbox visibility, permissions, case and link behavior |
 | Steam Deck / SteamOS | Pending | SD loss, suspend, battery, EmuDeck, Steam launch paths and Gaming Mode |
-| Google Drive | Pending authorization | Synthetic provider round trip and failure handling |
+| Google Drive | Pending dedicated account and authorization | Synthetic provider round trip and failure handling |
 
 Fixtures model directories on one filesystem. They cannot simulate native platform semantics, real provider consistency or power loss. Doctor subprocess tests inspect a disposable working directory and environment overrides. Native known folders may ignore HOME. No claim of a complete system write audit.
 
